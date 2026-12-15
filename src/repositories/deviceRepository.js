@@ -1,14 +1,30 @@
 const pool = require('../db/connection');
 
-async function findAll() {
-  const result = await pool.query('SELECT * FROM devices ORDER BY id ASC');
-
-  return result.rows;
-}
-
-async function findBySerialNumber(serialNumber) {
-  const result = await pool.query('SELECT * FROM devices WHERE serial_number = $1', [serialNumber]);
-  return result.rows;
+async function findAll({ serialNumber, status, family, search, sort, limit, offset }) {
+  const values = [];
+  const filters = [];
+  const bind = (value) => '$' + values.push(value);
+  if (serialNumber) filters.push('serial_number = ' + bind(serialNumber));
+  if (status) filters.push('status = ' + bind(status));
+  if (family) filters.push('family = ' + bind(family));
+  if (search) {
+    const term = bind(search);
+    filters.push(
+      `(strpos(lower(name), lower(${term})) > 0 OR strpos(lower(serial_number), lower(${term})) > 0)`,
+    );
+  }
+  const where = filters.length ? 'WHERE ' + filters.join(' AND ') : '';
+  const order = sort === 'lastSeen' ? 'last_seen DESC NULLS LAST, id ASC' : 'id ASC';
+  const sql = `
+    SELECT counts.total, page.*
+    FROM (SELECT count(*)::int AS total FROM devices ${where}) counts
+    LEFT JOIN (
+      SELECT * FROM devices ${where}
+      ORDER BY ${order} LIMIT ${bind(limit)} OFFSET ${bind(offset)}
+    ) page ON true
+    ORDER BY ${order}`;
+  const result = await pool.query(sql, values);
+  return { total: result.rows[0].total, devices: result.rows.filter((row) => row.id !== null) };
 }
 
 async function findById(id) {
@@ -104,4 +120,4 @@ async function remove(id) {
   return result.rowCount > 0;
 }
 
-module.exports = { findAll, findBySerialNumber, findById, create, update, patch, remove };
+module.exports = { findAll, findById, create, update, patch, remove };

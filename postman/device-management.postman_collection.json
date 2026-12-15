@@ -362,6 +362,28 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "Liste - filtre ve sayfalama",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/devices?limit=10&offset=0&family=container&status=ACTIVE&search=SIM&sort=lastSeen"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Liste ve toplam\", () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json()).to.be.an(\"array\").with.lengthOf.at.most(10);",
+              "  pm.response.to.have.header(\"X-Total-Count\");",
+              "});"
+            ]
+          }
+        }
+      ]
     }
   ],
   "variable": [

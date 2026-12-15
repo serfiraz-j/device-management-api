@@ -54,3 +54,14 @@ const patchDeviceSchema = z
   .refine((data) => Object.keys(data).length > 0, { message: 'En az bir alan gerekli' });
 
 module.exports = { createDeviceSchema, updateDeviceSchema, patchDeviceSchema };
+
+const integer = z.string().regex(/^\d+$/).transform(Number);
+module.exports.listQuery = z.strictObject({
+  serialNumber: writableFields.serialNumber.optional(),
+  status: writableFields.status.optional(),
+  family: family.optional(),
+  search: z.string().trim().min(1).max(100).optional(),
+  sort: z.enum(['id', 'lastSeen']).default('id'),
+  limit: integer.pipe(z.number().int().min(1).max(200)).default(50),
+  offset: integer.pipe(z.number().int().min(0).max(2147483647)).default(0),
+});

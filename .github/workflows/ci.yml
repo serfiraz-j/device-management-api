@@ -86,6 +86,8 @@ jobs:
           cat /tmp/device-api-test.log
           exit 1
       - run: npm test
+      - run: PGPASSWORD="$DB_PASSWORD" psql -h "$DB_HOST" -U "$DB_USER" -d "$DB_NAME" -v ON_ERROR_STOP=1 -f db/explain-list.sql
+      - run: npm run test:postman -- --env-var baseUrl=http://127.0.0.1:3100
       - name: API log
         if: always()
         run: cat /tmp/device-api-test.log || true

@@ -1,6 +1,7 @@
 
 services:
   api:
+    networks: [default, biosys-dev]
     build:
       context: .
       dockerfile: Dockerfile
@@ -62,3 +63,7 @@ services:
 
 volumes:
   postgres_data:
+
+networks:
+  biosys-dev:
+    external: true

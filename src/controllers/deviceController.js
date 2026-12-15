@@ -1,16 +1,18 @@
 const deviceService = require('../services/deviceService');
 const sendError = require('../utils/sendError');
 
-async function getDevices(req, res) {
-  const serialNumber = req.query.serialNumber;
-  if (
-    serialNumber !== undefined &&
-    (typeof serialNumber !== 'string' || !/^[A-Z0-9-]+$/.test(serialNumber))
-  ) {
-    return sendError(res, 400, 'INVALID_SERIAL_NUMBER', 'Geçersiz seri numarası');
-  }
-  const devices = await deviceService.listDevices(serialNumber);
+const { listQuery } = require('../validators/deviceValidator');
 
+async function getDevices(req, res) {
+  const result = listQuery.safeParse(req.query);
+  if (!result.success) {
+    if (result.error.issues.some((issue) => issue.path[0] === 'serialNumber')) {
+      return sendError(res, 400, 'INVALID_SERIAL_NUMBER', 'Geçersiz seri numarası');
+    }
+    return sendError(res, 400, 'INVALID_QUERY', 'Geçersiz liste parametreleri');
+  }
+  const { devices, total } = await deviceService.listDevices(result.data);
+  res.set('X-Total-Count', String(total));
   return res.status(200).json(devices);
 }
 
