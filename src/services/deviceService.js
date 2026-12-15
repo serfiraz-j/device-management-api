@@ -14,13 +14,9 @@ function toDeviceDTO(device) {
   };
 }
 
-async function listDevices(serialNumber) {
-  const devices =
-    serialNumber === undefined
-      ? await deviceRepository.findAll()
-      : await deviceRepository.findBySerialNumber(serialNumber);
-
-  return devices.map(toDeviceDTO);
+async function listDevices(query) {
+  const { devices, total } = await deviceRepository.findAll(query);
+  return { devices: devices.map(toDeviceDTO), total };
 }
 
 async function getDeviceById(id) {
