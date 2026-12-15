@@ -90,7 +90,7 @@ async function patch(id, changes) {
   const values = [id];
   const assignments = fields.map(([field, value]) => {
     values.push(value);
-    return `${patchColumns[field]} = \${values.length}`;
+    return `${patchColumns[field]} = ${values.length}`;
   });
   const sql = `UPDATE devices SET ${assignments.join(', ')}, updated_at = NOW()
     WHERE id = $1 RETURNING *`;
