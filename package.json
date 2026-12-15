@@ -13,6 +13,7 @@
     "format:check": "prettier --check \"src/**/*.js\" \"tests/**/*.js\"",
     "dev": "nodemon src/index.js",
     "start": "node src/index.js",
+    "migrate": "node src/db/migrate.js",
     "test:postman": "newman run postman/device-management.postman_collection.json",
     "test:isolated": "docker compose -f compose.test.yaml up --build --abort-on-container-exit --exit-code-from test-runner"
   },

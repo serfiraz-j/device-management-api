@@ -395,3 +395,22 @@ docker compose -f compose.test.yaml down -v
 `compose.test.yaml` yalnız test API'si ve `device_management_test` veritabanını çalıştırır. Host'a API/DB portu açılmaz; kalıcı PostgreSQL volume'ü kullanılmaz.
 
 GitHub Actions her PR'da ayrı PostgreSQL service container başlatır, `db/schema.sql` şemasını yükler, API'yi başlatır ve 26 testi HTTP üzerinden çalıştırır. Bu testler geliştirme veritabanına bağlanmaz.
+
+## Aşama 4 — Fleet State API değişiklikleri
+
+- `PATCH /devices/:id`: en az bir alan gönderilmesi gerekir; yalnızca gönderilen alanlar güncellenir. Tanımsız alanlar reddedilir.
+- `GET /devices?serialNumber=SIM-0001`: belirtilen seri numarasına uyan kayıtları **dizi** olarak getirir. Parametre verilmezse eski `GET /devices` davranışı korunur.
+- `family`: `ventilator`, `container` veya `null`. POST ile gönderilebilir; eski PUT çağrılarında `family` atlanırsa mevcut değer korunur.
+- `db/migrations/002_add_family.sql` mevcut verileri silmeden alanı ekler. API başlangıçta migration'ları transaction içinde uygular. `npm run migrate` komutuyla elle de uygulanabilir.
+- Docker imajına migration dosyaları kopyalanır; mevcut PostgreSQL volume'ünü silmeye gerek yoktur.
+
+Örnek:
+
+```bash
+curl -X PATCH http://localhost:3000/devices/1 \
+  -H 'Content-Type: application/json' \
+  -d '{"battery":75,"lastSeen":"2026-12-15T11:00:00Z"}'
+curl 'http://localhost:3000/devices?serialNumber=SIM-0001'
+```
+
+Aşama 4 entegrasyon testleri izole PostgreSQL üzerinde GitHub Actions ile çalıştırılır. Migration kararı: `docs/adr/0004-migrations.md`.

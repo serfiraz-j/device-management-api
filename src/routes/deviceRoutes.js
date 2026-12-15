@@ -2,7 +2,7 @@ const express = require('express');
 
 const deviceController = require('../controllers/deviceController');
 const { createDeviceSchema } = require('../validators/deviceValidator');
-const { updateDeviceSchema } = require('../validators/deviceValidator');
+const { updateDeviceSchema, patchDeviceSchema } = require('../validators/deviceValidator');
 
 const validate = require('../middleware/validate');
 const validateIdParam = require('../middleware/validateIdParam');
@@ -20,6 +20,13 @@ router.put(
   validateIdParam,
   validate(updateDeviceSchema),
   deviceController.updateDevice,
+);
+
+router.patch(
+  '/devices/:id',
+  validateIdParam,
+  validate(patchDeviceSchema),
+  deviceController.patchDevice,
 );
 
 router.delete('/devices/:id', validateIdParam, deviceController.deleteDevice);
