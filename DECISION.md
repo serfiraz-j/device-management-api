@@ -99,3 +99,11 @@
 **Çift katmanlı validation:** Zod, API'ye gönderilen verileri doğrular. PostgreSQL'deki CHECK kısıtları ise doğrudan veritabanına yazılan hatalı verileri de engeller.
 
 **Tarih alanları:** `created_at`, kaydın ne zaman oluşturulduğunu; `updated_at`, en son ne zaman değiştirildiğini takip etmek içindir. Hata ayıklama ve değişiklikleri izleme açısından gereklidir.
+
+## 7. Entegrasyon testlerinin izole çalıştırılması
+
+**Karar:** API testlerini geliştirme veritabanından ayrı bir PostgreSQL örneğinde çalıştırıyorum. Yerelde `compose.test.yaml`, CI'da PostgreSQL service container kullanıyorum.
+
+**Neden:** Testler HTTP üzerinden kayıt oluşturup siliyor. Geliştirme veritabanını yanlışlıkla değiştirmemek için testler `TEST_BASE_URL` verilmeden başlamaz. Test Compose dosyası host'a port açmaz ve kalıcı veri volume'ü kullanmaz.
+
+**Ödün:** Entegrasyon testi için PostgreSQL ve çalışan bir API gerekiyor. CI'da bu ortam baştan kuruluyor.

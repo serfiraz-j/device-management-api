@@ -381,3 +381,17 @@ Projenin lisans bilgisi `package.json` dosyasında belirtilmiştir.
 Projeye katkıda bulunmak için
 [CONTRIBUTING.md](CONTRIBUTING.md)
 dosyasındaki geliştirme standartlarını takip edin.
+## Aşama 3 — İzole test veritabanı
+
+26 HTTP testini çalıştırmak için varsayılan geliştirme API adresi artık kullanılmıyor. `TEST_BASE_URL` açıkça verilmezse testler başlamaz.
+
+Yerel, bağımsız test ortamı:
+
+```bash
+npm run test:isolated
+docker compose -f compose.test.yaml down -v
+```
+
+`compose.test.yaml` yalnız test API'si ve `device_management_test` veritabanını çalıştırır. Host'a API/DB portu açılmaz; kalıcı PostgreSQL volume'ü kullanılmaz.
+
+GitHub Actions her PR'da ayrı PostgreSQL service container başlatır, `db/schema.sql` şemasını yükler, API'yi başlatır ve 26 testi HTTP üzerinden çalıştırır. Bu testler geliştirme veritabanına bağlanmaz.
