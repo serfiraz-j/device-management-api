@@ -158,6 +158,7 @@ Docker Compose, API container'ı için `DB_HOST=db` değerini otomatik olarak ya
 ### 3. Docker Compose ile başlat
 
 ```bash
+docker network inspect biosys-dev >/dev/null 2>&1 || docker network create biosys-dev
 docker compose up -d --build
 ```
 
@@ -414,3 +415,35 @@ curl 'http://localhost:3000/devices?serialNumber=SIM-0001'
 ```
 
 Aşama 4 entegrasyon testleri izole PostgreSQL üzerinde GitHub Actions ile çalıştırılır. Migration kararı: `docs/adr/0004-migrations.md`.
+
+## Aşama 5 · Filo ekranı
+
+İki depoyu aynı dizine klonla. Birleştirmeden önce API için feature/device-list,
+simülatör için feature/fleet-status dallarını kullan. Docker Compose v2 ile boş kurulum:
+
+```bash
+docker network inspect biosys-dev >/dev/null 2>&1 || docker network create biosys-dev
+cd device-management-api
+cp .env.example .env
+# .env içinde DB_PASSWORD için yerel bir parola belirle
+docker compose up -d --build --wait
+cd ../fleet-sim
+docker compose build
+docker compose run --rm --no-deps simulator node --import tsx src/seed-cli.ts --devices 50 --profile mixed
+docker compose up -d
+```
+
+[Durum ekranı](http://127.0.0.1:8080) beş saniyede bir GET /api/fleet çağırır.
+GET /api/fleet/summary aynı sayımları cihaz listesi olmadan verir.
+Simülatör → EMQX → Fleet State → Redis hattı bağlantı ve telemetriyi taşır.
+Fleet State, biosys-dev üzerinden http://api:3000 adresinden kayıt, isim ve
+yaşam döngüsünü alır. PostgreSQL yalnız API'nin kendi ağına bağlıdır.
+Compose varsayılan olarak 55 karma cihaz çalıştırır. FLEET_SIZE ile sayı,
+FLEET_PORT ile ana makinedeki HTTP portu değişir. İlk 50 seri seed edildiyse
+5 kayıtsız cihaz beklenir. Broker ve Redis yerel portları 1883 ve 6379'dur.
+
+Deneme için API dizininde `docker compose stop api` ile kayıt kesintisini,
+`docker compose start api` ile dönüşü izle. Fleet dizininde
+`docker compose stop simulator` sonrasında bağlantı rozetlerini kontrol et.
+Her iki dizinde `docker compose down` çalıştırmak kalıcı veriyi korur.
+

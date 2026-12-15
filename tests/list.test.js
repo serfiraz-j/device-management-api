@@ -23,12 +23,19 @@ test('liste filtreleri, sıralama ve boş sayfada toplam', async () => {
       assert.equal(response.status, 201);
       ids.push((await response.json()).id);
     }
-    const query = '?family=container&status=ACTIVE&sort=lastSeen&limit=1&search=' + key.toLowerCase();
+    const query =
+      '?family=container&status=ACTIVE&sort=lastSeen&limit=1&search=' + key.toLowerCase();
     for (const offset of [0, 1, 2]) {
       const res = await fetch(url + query + '&offset=' + offset);
       assert.equal(res.headers.get('x-total-count'), '2');
       const rows = await res.json();
-      assert.deepEqual(rows.map((row) => row.id), ids.slice().reverse().slice(offset, offset + 1));
+      assert.deepEqual(
+        rows.map((row) => row.id),
+        ids
+          .slice()
+          .reverse()
+          .slice(offset, offset + 1),
+      );
     }
   } finally {
     for (const id of ids) await fetch(url + '/' + id, { method: 'DELETE' });
