@@ -199,7 +199,7 @@ Bu komut container'ları kaldırır ancak PostgreSQL'in kalıcı volume'ünü ko
 | HTTP | Endpoint | Açıklama | Başarı kodu |
 |---|---|---|---|
 | GET | `/health` | Sunucu durumunu kontrol eder | 200 |
-| GET | `/devices` | Tüm cihazları listeler | 200 |
+| GET | `/devices` | Filtrelenmiş cihaz sayfasını getirir | 200 |
 | GET | `/devices/:id` | Belirtilen cihazı getirir | 200 |
 | POST | `/devices` | Yeni cihaz oluşturur | 201 |
 | PUT | `/devices/:id` | Mevcut cihazı tamamen günceller | 200 |
@@ -400,7 +400,7 @@ GitHub Actions her PR'da ayrı PostgreSQL service container başlatır, `db/sche
 ## Aşama 4 — Fleet State API değişiklikleri
 
 - `PATCH /devices/:id`: en az bir alan gönderilmesi gerekir; yalnızca gönderilen alanlar güncellenir. Tanımsız alanlar reddedilir.
-- `GET /devices?serialNumber=SIM-0001`: belirtilen seri numarasına uyan kayıtları **dizi** olarak getirir. Parametre verilmezse eski `GET /devices` davranışı korunur.
+- `GET /devices?serialNumber=SIM-0001`: belirtilen seri numarasına uyan kayıtları **dizi** olarak getirir. Parametre verilmezse id sırasındaki ilk 50 cihaz gelir. Toplam için X-Total-Count başlığını oku.
 - `family`: `ventilator`, `container` veya `null`. POST ile gönderilebilir; eski PUT çağrılarında `family` atlanırsa mevcut değer korunur.
 - `db/migrations/002_add_family.sql` mevcut verileri silmeden alanı ekler. API başlangıçta migration'ları transaction içinde uygular. `npm run migrate` komutuyla elle de uygulanabilir.
 - Docker imajına migration dosyaları kopyalanır; mevcut PostgreSQL volume'ünü silmeye gerek yoktur.

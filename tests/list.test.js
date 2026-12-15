@@ -14,14 +14,17 @@ test('liste filtreleri, sıralama ve boş sayfada toplam', async () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: 'Test ' + key,
-          serialNumber: key + '-' + day,
+          serialNumber: 'ROW-' + randomUUID().toUpperCase(),
           family: 'container',
           status: 'ACTIVE',
           lastSeen: `2026-01-0${day}T00:00:00Z`,
         }),
       });
       assert.equal(response.status, 201);
-      ids.push((await response.json()).id);
+      const created = await response.json();
+      ids.push(created.id);
+      const match = await fetch(url + '?search=' + created.serialNumber.slice(4));
+      assert.equal(match.headers.get('x-total-count'), '1');
     }
     const query =
       '?family=container&status=ACTIVE&sort=lastSeen&limit=1&search=' + key.toLowerCase();

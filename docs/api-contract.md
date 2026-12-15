@@ -53,7 +53,7 @@ Sunucunun çalıştığını kontrol eder.
 Yanıt JSON dizisidir. X-Total-Count filtre sonrası, sayfalama öncesi toplamdır. limit 1–200 (varsayılan 50), offset 0–2147483647 (varsayılan 0). sort=id artan veya sort=lastSeen azalan (boşlar sonda, eşitlikte id artan). serialNumber tam eşleşir. search isim veya seride harf büyüklüğünden bağımsız düz metin arar (1–100 karakter). status ve family cihaz şemasındaki değerleri kabul eder. Tüm koşullar birlikte uygulanır. Hatalı sorgu 400 INVALID_QUERY, seri hatası 400 INVALID_SERIAL_NUMBER döndürür.
 
 
-Tüm cihazları listeler.
+Örnek istek: `GET /devices?status=ACTIVE&family=container&search=SIM&sort=lastSeen&limit=10&offset=0`.
 
 **Başarı — 200**
 
