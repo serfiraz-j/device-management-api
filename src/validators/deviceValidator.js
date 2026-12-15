@@ -7,7 +7,6 @@ const writableFields = {
   status: z.enum(['ACTIVE', 'INACTIVE', 'MAINTENANCE', 'DECOMMISSIONED']),
   battery: z.number().int().min(0).max(100).nullable(),
   lastSeen: z.iso.datetime({ offset: true }).nullable(),
-  family: family.nullable().optional(),
   family: family.nullable(),
 };
 
@@ -40,6 +39,7 @@ const updateDeviceSchema = z.strictObject({
   battery: z.number().int().min(0).max(100).nullable(),
 
   lastSeen: z.iso.datetime({ offset: true }).nullable(),
+  family: family.nullable().optional(),
 });
 
 const patchDeviceSchema = z.strictObject({
