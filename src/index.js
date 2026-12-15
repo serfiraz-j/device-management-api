@@ -1,41 +1,26 @@
 const app = require('./app');
 const config = require('./config');
 const pool = require('./db/connection');
+const migrate = require('./db/migrate');
 const { logger } = require('./middleware/requestLogger');
 
-const server = app.listen(config.port, () => {
-  logger.info({ port: config.port }, 'Sunucu baslatildi');
-});
-
-let isShuttingDown = false;
+let server;
+let shuttingDown = false;
 
 async function shutdown(signal) {
-  if (isShuttingDown) {
-    return;
-  }
-
-  isShuttingDown = true;
-
+  if (shuttingDown) return;
+  shuttingDown = true;
   logger.info({ signal }, 'Kapanis sinyali alindi');
 
   try {
-    await new Promise((resolve, reject) => {
-      server.close((error) => {
-        if (error) {
-          return reject(error);
-        }
-
-        resolve();
+    if (server) {
+      await new Promise((resolve, reject) => {
+        server.close((error) => error ? reject(error) : resolve());
       });
-    });
-
-    logger.info('HTTP sunucusu kapatildi');
-
+      logger.info('HTTP sunucusu kapatildi');
+    }
     await pool.end();
-
     logger.info('PostgreSQL baglanti havuzu kapatildi');
-    logger.info('Uygulama basariyla kapatildi');
-
     process.exitCode = 0;
   } catch (error) {
     logger.error({ err: error }, 'Kapanis sirasinda hata olustu');
@@ -43,5 +28,21 @@ async function shutdown(signal) {
   }
 }
 
-process.on('SIGTERM', () => shutdown('SIGTERM'));
-process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => { void shutdown('SIGTERM'); });
+process.on('SIGINT', () => { void shutdown('SIGINT'); });
+
+async function start() {
+  try {
+    await migrate();
+    if (shuttingDown) return;
+    server = app.listen(config.port, () => {
+      logger.info({ port: config.port }, 'Sunucu baslatildi');
+    });
+  } catch (error) {
+    logger.error({ err: error }, 'Veritabani migration veya sunucu hatasi');
+    process.exitCode = 1;
+    await pool.end();
+  }
+}
+
+void start();

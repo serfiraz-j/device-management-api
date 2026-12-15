@@ -14,6 +14,7 @@ WORKDIR /app
 COPY --from=dependencies --chown=node:node /app/node_modules ./node_modules
 
 COPY --chown=node:node src/ ./src/
+COPY --chown=node:node db/migrations/ ./db/migrations/
 
 USER node
 

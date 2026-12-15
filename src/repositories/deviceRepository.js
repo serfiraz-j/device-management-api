@@ -6,6 +6,11 @@ async function findAll() {
   return result.rows;
 }
 
+async function findBySerialNumber(serialNumber) {
+  const result = await pool.query('SELECT * FROM devices WHERE serial_number = $1', [serialNumber]);
+  return result.rows;
+}
+
 async function findById(id) {
   const result = await pool.query('SELECT * FROM devices WHERE id = $1', [id]);
 
@@ -19,9 +24,10 @@ async function create(device) {
       serial_number,
       status,
       battery,
-      last_seen
+      last_seen,
+      family
     )
-    VALUES ($1, $2, $3, $4, $5)
+    VALUES ($1, $2, $3, $4, $5, $6)
     RETURNING *
   `;
 
@@ -31,6 +37,7 @@ async function create(device) {
     device.status,
     device.battery ?? null,
     device.lastSeen ?? null,
+    device.family ?? null,
   ];
 
   const result = await pool.query(sql, values);
@@ -47,6 +54,7 @@ async function update(id, device) {
   status = $4,
   battery = $5,
   last_seen = $6,
+  family = CASE WHEN $8::boolean THEN $7::text ELSE family END,
   updated_at = NOW()
   WHERE id = $1
   RETURNING *
@@ -59,10 +67,34 @@ async function update(id, device) {
     device.status,
     device.battery,
     device.lastSeen,
+    device.family ?? null,
+    Object.prototype.hasOwnProperty.call(device, 'family'),
   ];
 
   const result = await pool.query(sql, values);
 
+  return result.rows[0] ?? null;
+}
+
+const patchColumns = {
+  name: 'name',
+  serialNumber: 'serial_number',
+  status: 'status',
+  battery: 'battery',
+  lastSeen: 'last_seen',
+  family: 'family',
+};
+
+async function patch(id, changes) {
+  const fields = Object.entries(changes);
+  const values = [id];
+  const assignments = fields.map(([field, value]) => {
+    values.push(value);
+    return `${patchColumns[field]} = ${values.length}`;
+  });
+  const sql = `UPDATE devices SET ${assignments.join(', ')}, updated_at = NOW()
+    WHERE id = $1 RETURNING *`;
+  const result = await pool.query(sql, values);
   return result.rows[0] ?? null;
 }
 
@@ -72,4 +104,4 @@ async function remove(id) {
   return result.rowCount > 0;
 }
 
-module.exports = { findAll, findById, create, update, remove };
+module.exports = { findAll, findBySerialNumber, findById, create, update, patch, remove };

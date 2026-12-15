@@ -2,7 +2,7 @@ name: Device Management API checks
 
 on:
   push:
-    branches: [main, 'test/**']
+    branches: [main, 'test/**', 'feature/**']
   pull_request:
 
 permissions:

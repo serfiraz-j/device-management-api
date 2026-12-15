@@ -6,6 +6,7 @@ function toDeviceDTO(device) {
     name: device.name,
     serialNumber: device.serial_number,
     status: device.status,
+    family: device.family,
     battery: device.battery,
     lastSeen: device.last_seen,
     createdAt: device.created_at,
@@ -13,8 +14,10 @@ function toDeviceDTO(device) {
   };
 }
 
-async function listDevices() {
-  const devices = await deviceRepository.findAll();
+async function listDevices(serialNumber) {
+  const devices = serialNumber === undefined
+    ? await deviceRepository.findAll()
+    : await deviceRepository.findBySerialNumber(serialNumber);
 
   return devices.map(toDeviceDTO);
 }
@@ -45,8 +48,13 @@ async function updateDevice(id, data) {
   return toDeviceDTO(updatedDevice);
 }
 
+async function patchDevice(id, data) {
+  const device = await deviceRepository.patch(id, data);
+  return device === null ? null : toDeviceDTO(device);
+}
+
 async function deleteDevice(id) {
   return deviceRepository.remove(id);
 }
 
-module.exports = { listDevices, getDeviceById, createDevice, updateDevice, deleteDevice };
+module.exports = { listDevices, getDeviceById, createDevice, updateDevice, patchDevice, deleteDevice };
