@@ -15,7 +15,7 @@ async function shutdown(signal) {
   try {
     if (server) {
       await new Promise((resolve, reject) => {
-        server.close((error) => error ? reject(error) : resolve());
+        server.close((error) => (error ? reject(error) : resolve()));
       });
       logger.info('HTTP sunucusu kapatildi');
     }
@@ -28,8 +28,12 @@ async function shutdown(signal) {
   }
 }
 
-process.on('SIGTERM', () => { void shutdown('SIGTERM'); });
-process.on('SIGINT', () => { void shutdown('SIGINT'); });
+process.on('SIGTERM', () => {
+  void shutdown('SIGTERM');
+});
+process.on('SIGINT', () => {
+  void shutdown('SIGINT');
+});
 
 async function start() {
   try {

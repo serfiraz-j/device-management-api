@@ -3,8 +3,10 @@ const sendError = require('../utils/sendError');
 
 async function getDevices(req, res) {
   const serialNumber = req.query.serialNumber;
-  if (serialNumber !== undefined &&
-      (typeof serialNumber !== 'string' || !/^[A-Z0-9-]+$/.test(serialNumber))) {
+  if (
+    serialNumber !== undefined &&
+    (typeof serialNumber !== 'string' || !/^[A-Z0-9-]+$/.test(serialNumber))
+  ) {
     return sendError(res, 400, 'INVALID_SERIAL_NUMBER', 'Geçersiz seri numarası');
   }
   const devices = await deviceService.listDevices(serialNumber);

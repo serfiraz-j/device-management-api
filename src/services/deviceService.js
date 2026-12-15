@@ -15,9 +15,10 @@ function toDeviceDTO(device) {
 }
 
 async function listDevices(serialNumber) {
-  const devices = serialNumber === undefined
-    ? await deviceRepository.findAll()
-    : await deviceRepository.findBySerialNumber(serialNumber);
+  const devices =
+    serialNumber === undefined
+      ? await deviceRepository.findAll()
+      : await deviceRepository.findBySerialNumber(serialNumber);
 
   return devices.map(toDeviceDTO);
 }
@@ -57,4 +58,11 @@ async function deleteDevice(id) {
   return deviceRepository.remove(id);
 }
 
-module.exports = { listDevices, getDeviceById, createDevice, updateDevice, patchDevice, deleteDevice };
+module.exports = {
+  listDevices,
+  getDeviceById,
+  createDevice,
+  updateDevice,
+  patchDevice,
+  deleteDevice,
+};

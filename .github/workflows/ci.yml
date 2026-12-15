@@ -19,15 +19,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
-      - run: npm run format
-      - name: Export formatted source
-        run: |
-          for file in src/controllers/deviceController.js src/index.js src/services/deviceService.js src/validators/deviceValidator.js tests/stage4-devices.test.js; do
-            echo "STAGE4_FILE_START=$file"
-            base64 -w0 "$file"
-            echo
-            echo "STAGE4_FILE_END=$file"
-          done
       - run: npm run format:check
 
   integration:
